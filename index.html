@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ⅰ-1. 함수의 극한 — 조건 파헤치기</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAEFF3;
+    --paper-card:#FBFCFD;
+    --ink:#1F2A44;
+    --ink-soft:#5B6579;
+    --rule:rgba(31,42,68,0.14);
+    --margin-red:#D64550;
+    --hl:#FFD93D;
+    --hl-active:#FFB800;
+    --note-bg:#FFFCF2;
+    --note-border:#E8D48A;
+    --teal:#1F8A78;
+    --lv3:#8B4FD1;
+    --shadow: 0 8px 24px rgba(31,42,68,0.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .katex{font-size:1.02em;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    background:var(--ink);
+    color:#F2F4F8;
+    padding:16px 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; flex-wrap:wrap;
+    box-shadow:0 2px 12px rgba(0,0,0,0.18);
+  }
+  .topbar h1{
+    font-family:'Noto Serif KR',serif;
+    font-weight:900;
+    font-size:1.15rem;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .topbar .sub{
+    font-size:0.78rem;
+    color:#B9C2D6;
+    margin-top:2px;
+  }
+  .progress{
+    display:flex; align-items:center; gap:10px;
+    font-size:0.82rem;
+    background:rgba(255,255,255,0.08);
+    padding:8px 14px;
+    border-radius:999px;
+  }
+  .progress-bar{
+    width:110px; height:6px; border-radius:999px;
+    background:rgba(255,255,255,0.18);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg,var(--hl),#FFB800);
+    transition:width .4s ease;
+  }
+
+  /* ---------- layout ---------- */
+  .layout{
+    display:grid;
+    grid-template-columns:200px 1fr;
+    max-width:1180px;
+    margin:0 auto;
+    gap:28px;
+    padding:28px 20px 80px;
+  }
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr; padding:16px;}
+    .nav{position:static; order:2; margin-top:24px;}
+  }
+
+  .nav{
+    position:sticky; top:88px; align-self:start;
+    display:flex; flex-direction:column; gap:18px;
+  }
+  .nav-group-label{
+    font-size:0.72rem; font-weight:700; color:var(--ink-soft);
+    letter-spacing:0.06em; padding-left:4px; margin-bottom:6px;
+    display:block;
+  }
+  .nav-buttons{display:flex; flex-direction:column; gap:6px;}
+  .nav-btn{
+    all:unset;
+    cursor:pointer;
+    padding:10px 12px;
+    border-radius:10px;
+    font-size:0.86rem;
+    font-weight:500;
+    color:var(--ink-soft);
+    display:flex; align-items:center; gap:8px;
+    transition:background .15s, color .15s;
+  }
+  .nav-btn .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--rule); flex-shrink:0;
+    transition:background .2s;
+  }
+  .nav-btn:hover{background:rgba(31,42,68,0.06);}
+  .nav-btn.active{
+    background:var(--ink); color:#fff; font-weight:700;
+  }
+  .nav-btn.active .dot{background:var(--hl);}
+  .nav-btn.done .dot{background:var(--teal);}
+
+  /* ---------- problem paper card ---------- */
+  .problem{display:none;}
+  .problem.active{display:block; animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .paper{
+    background:var(--paper-card);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    position:relative;
+    padding:34px 34px 30px 46px;
+    border-left:3px solid var(--margin-red);
+    overflow:hidden;
+  }
+  .paper::before{
+    content:"";
+    position:absolute; left:34px; top:0; bottom:0;
+    width:1px;
+    background:repeating-linear-gradient(to bottom, var(--rule) 0 1px, transparent 1px 34px);
+  }
+
+  .problem-head{
+    display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+  .tag{
+    font-size:0.68rem; font-weight:700;
+    padding:3px 9px; border-radius:999px;
+    letter-spacing:0.03em;
+  }
+  .tag.lv2{background:rgba(31,138,120,0.12); color:var(--teal);}
+  .tag.lv3{background:rgba(139,79,209,0.12); color:var(--lv3);}
+  .problem-head h2{
+    font-family:'Noto Serif KR',serif;
+    font-weight:900; font-size:1.5rem; margin:0;
+  }
+  .concept-label{
+    font-size:0.86rem; color:var(--ink-soft);
+    margin:0 0 22px; padding-bottom:16px;
+    border-bottom:1px dashed var(--rule);
+  }
+  .concept-label b{color:var(--ink); font-weight:700;}
+
+  .statement{
+    font-size:1.03rem;
+    color:var(--ink);
+  }
+  .statement p{margin:0 0 14px;}
+  .statement .eq-block{
+    display:block; margin:10px 0 16px; padding:10px 4px;
+  }
+
+  /* clickable term */
+  .term{
+    cursor:pointer;
+    position:relative;
+    padding:1px 3px;
+    border-radius:4px;
+    background-image:linear-gradient(var(--hl),var(--hl));
+    background-repeat:no-repeat;
+    background-size:100% 38%;
+    background-position:0 88%;
+    transition:background-size .15s ease, color .15s ease;
+    font-weight:500;
+  }
+  .term:hover{background-size:100% 100%;}
+  .term.open{
+    background-size:100% 100%;
+    background-image:linear-gradient(var(--hl-active),var(--hl-active));
+  }
+  .term .badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:15px; height:15px; border-radius:50%;
+    background:var(--ink); color:#fff;
+    font-size:0.62rem; font-weight:700;
+    margin-right:3px; transform:translateY(-1px);
+    font-family:'Noto Sans KR',sans-serif;
+  }
+  .term.done .badge{background:var(--teal);}
+
+  /* notes list */
+  .notes{
+    margin-top:26px; padding-top:20px;
+    border-top:1px dashed var(--rule);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .notes-label{
+    font-size:0.74rem; font-weight:700; color:var(--ink-soft);
+    letter-spacing:0.04em; margin-bottom:2px;
+  }
+  .note-item{
+    background:#fff;
+    border:1px solid var(--rule);
+    border-radius:10px;
+    overflow:hidden;
+    transition:border-color .2s;
+  }
+  .note-item.open{border-color:var(--hl-active);}
+  .note-item.flash{animation:flash .8s ease;}
+  @keyframes flash{
+    0%{box-shadow:0 0 0 0 rgba(255,184,0,0.5);}
+    100%{box-shadow:0 0 0 10px rgba(255,184,0,0);}
+  }
+  .note-toggle{
+    all:unset; box-sizing:border-box;
+    display:flex; align-items:center; gap:10px;
+    width:100%; padding:11px 14px;
+    cursor:pointer; font-size:0.9rem; font-weight:700;
+    color:var(--ink);
+  }
+  .note-toggle .arrow{
+    margin-left:auto; font-size:0.75rem; color:var(--ink-soft);
+    transition:transform .2s;
+  }
+  .note-item.open .note-toggle .arrow{transform:rotate(90deg);}
+  .note-toggle .num{
+    width:20px;height:20px;border-radius:50%;
+    background:var(--ink); color:#fff; font-size:0.68rem; font-weight:700;
+    display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .note-item.open .note-toggle .num{background:var(--teal);}
+  .note-body{
+    max-height:0; overflow:hidden;
+    transition:max-height .28s ease, padding .28s ease;
+    background:var(--note-bg);
+    font-size:0.92rem; color:var(--ink);
+  }
+  .note-item.open .note-body{
+    max-height:400px;
+    padding:4px 16px 16px 44px;
+    border-top:1px solid var(--note-border);
+  }
+  .note-body p{margin:8px 0;}
+  .note-body .derive{
+    display:block; margin-top:8px;
+    padding:8px 12px;
+    background:#fff;
+    border-left:3px solid var(--teal);
+    border-radius:0 6px 6px 0;
+    font-size:0.88rem;
+  }
+  .note-body .derive b{color:var(--teal);}
+
+  .lv3-note{
+    margin-top:24px; padding:16px 18px;
+    background:rgba(139,79,209,0.06);
+    border:1px dashed rgba(139,79,209,0.4);
+    border-radius:10px;
+    font-size:0.86rem; color:var(--ink-soft);
+  }
+
+  footer.hint{
+    max-width:1180px; margin:0 auto; padding:0 20px 40px;
+    font-size:0.8rem; color:var(--ink-soft); text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Ⅰ-1. 함수의 극한 — 조건 파헤치기</h1>
+    <div class="sub">수능특강 · 밑줄 친 조건을 눌러 무엇을 이끌어내야 하는지 확인해보세요</div>
+  </div>
+  <div class="progress">
+    <span id="progress-text">확인한 조건 0 / 0</span>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <nav class="nav">
+    <div>
+      <span class="nav-group-label">Lv2 · 기본연습</span>
+      <div class="nav-buttons" data-group="lv2">
+        <button class="nav-btn" data-target="p3"><span class="dot"></span>3. 좌우극한 · 귀류법</button>
+        <button class="nav-btn" data-target="p4"><span class="dot"></span>4. 그래프 개형 추론</button>
+        <button class="nav-btn" data-target="p5"><span class="dot"></span>5. 존재/비존재 반전</button>
+        <button class="nav-btn" data-target="p6"><span class="dot"></span>6. 치환 &amp; 케이스 분류</button>
+        <button class="nav-btn" data-target="p7"><span class="dot"></span>7. 좌표 + 극한 융합</button>
+      </div>
+    </div>
+    <div>
+      <span class="nav-group-label">Lv3 · 실력완성</span>
+      <div class="nav-buttons" data-group="lv3">
+        <button class="nav-btn" data-target="p10">1. 부호 분석 · 이차함수 확정</button>
+        <button class="nav-btn" data-target="p8">2. 인수 강제 조립</button>
+        <button class="nav-btn" data-target="p9">3. 구간별 증가성</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ================= 문제 3 ================= -->
+    <section class="problem active" id="p3">
+      <div class="paper">
+        <div class="problem-head">
+          <span class="tag lv2">Lv2 · 기본연습</span>
+          <h2>문제 3</h2>
+        </div>
+        <p class="concept-label"><b>핵심 개념</b> — "모든 k에서 극한이 존재한다"는 조건을 <b>귀류법</b>으로 정보로 바꾸기</p>
+        <div class="statement">
+          <p>두 함수 \(f(x)\), \(g(x)\)를</p>
+          <p class="eq-block">
+            \(f(x)=\begin{cases}x+3 & (x\le 1)\\x-3&(x>1)\end{cases}\), &nbsp;
+            \(g(x)=\begin{cases}x^2+ax&(x\le a)\\bx&(x>a)\end{cases}\)
+          </p>
+          <p>라 하자. <span class="term" data-note="n3-1"><span class="badge">1</span>모든 실수 \(k\)에 대하여 \(\displaystyle\lim_{x\to k}(f(x)-g(x))\)의 값이 존재</span>할 때, \(a+b\)의 값은? (단, \(a\), \(b\)는 상수이다.)</p>
+          <p>참고로 <span class="term" data-note="n3-2"><span class="badge">2</span>\(f(x)\)는 \(x=1\)에서 정의가 바뀐다</span>는 점과, <span class="term" data-note="n3-3"><span class="badge">3</span>\(g(x)\)는 \(x=a\)에서 정의가 바뀐다</span>는 점을 눈여겨보세요.</p>
+        </div>
+        <div class="notes">
+          <div class="notes-label">조건별 힌트</div>
+          <div class="note-item" id="n3-1">
+            <button class="note-toggle"><span class="num">1</span>모든 k에서 극한이 존재한다 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>\(f\)는 \(x=1\)에서만, \(g\)는 \(x=a\)에서만 불연속일 수 있는 지점이에요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> 만약 \(a\ne 1\)이라면 \(x=1\)에서 \(f\)는 좌우극한이 다른데 \(g\)는 연속(극한 존재)이므로, \(f-g=(f-g)+g\)의 구조를 쓰면 \(f\)의 극한도 존재해야 한다는 모순이 생겨요. 그러므로 <b>반드시 \(a=1\)</b>이어야 합니다.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n3-2">
+            <button class="note-toggle"><span class="num">2</span>f(x)가 x=1에서 정의가 바뀐다 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>좌극한: \(\displaystyle\lim_{x\to1^-}f(x)=1+3=4\), &nbsp; 우극한: \(\displaystyle\lim_{x\to1^+}f(x)=1-3=-2\)</p>
+              <span class="derive"><b>이끌어낼 것 →</b> 좌우극한 차이가 \(4-(-2)=6\)이라는 걸 기억해두세요. 나중에 \(g\)의 좌우극한 차이가 이걸 정확히 상쇄해야 해요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n3-3">
+            <button class="note-toggle"><span class="num">3</span>g(x)가 x=a에서 정의가 바뀐다 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>\(a=1\)로 확정되면 \(g(x)=x^2+x\ (x\le1)\), \(bx\ (x>1)\)로 바뀝니다.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(x=1\)에서 \(f-g\)의 좌우극한을 각각 계산해서 같다고 놓으면 \(b\)에 대한 방정식이 나와요. 이걸 풀면 \(b=-4\), 따라서 \(a+b=1+(-4)=-3\).</span>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 문제 4 ================= -->
+    <section class="problem" id="p4">
+      <div class="paper">
+        <div class="problem-head">
+          <span class="tag lv2">Lv2 · 기본연습</span>
+          <h2>문제 4</h2>
+        </div>
+        <p class="concept-label"><b>핵심 개념</b> — 조건만 보고 <b>그래프의 개형</b>을 거꾸로 그려내기</p>
+        <div class="statement">
+          <p><span class="term" data-note="n4-1"><span class="badge">1</span>최고차항의 계수가 1인 이차함수 \(f(x)\)</span>에 대하여 함수 \(g(x)\)를</p>
+          <p class="eq-block">\(g(x)=\begin{cases}f(x) & (f(x)<4x)\\4x&(f(x)\ge 4x)\end{cases}\)</p>
+          <p>라 하자. 실수 \(t\)에 대하여 <span class="term" data-note="n4-2"><span class="badge">2</span>직선 \(y=t\)가 함수 \(y=g(x)\)의 그래프와 만나는 점의 개수를 \(h(t)\)</span>라 하자. 함수 \(h(t)\)가 다음 조건을 만족시킬 때, \(f(7)\)의 값을 구하시오.</p>
+          <p class="eq-block">
+            (가) <span class="term" data-note="n4-3"><span class="badge">3</span>\(\displaystyle\lim_{t\to0^+}h(t)>\lim_{t\to0^-}h(t)\)</span><br>
+            (나) <span class="term" data-note="n4-4"><span class="badge">4</span>\(h(-2)+h(1)+h(4)=6\)</span>
+          </p>
+        </div>
+        <div class="notes">
+          <div class="notes-label">조건별 힌트</div>
+          <div class="note-item" id="n4-1">
+            <button class="note-toggle"><span class="num">1</span>최고차항 계수 1인 이차함수 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <span class="derive"><b>이끌어낼 것 →</b> \(f(x)=(x-p)^2+q\) 꼴로 놓을 수 있다는 뜻이에요. 결국 이 문제의 최종 목표는 꼭짓점 \((p,q)\)를 알아내는 것입니다.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n4-2">
+            <button class="note-toggle"><span class="num">2</span>g는 f와 4x 중 작은 값 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>\(g(x)\)는 \(f(x)\)와 직선 \(y=4x\) 중 항상 <b>더 작은 값</b>을 택하는 함수예요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> 두 그래프가 몇 번 만나느냐에 따라 \(g\)의 모양(뾰족한 지점의 개수)이 완전히 달라져요. 먼저 만나지 않거나 한 점에서만 만나는 경우를 배제해보세요 — 이 경우 \(h(t)\)가 항상 1이 되어 조건(가)를 만족할 수 없어요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n4-3">
+            <button class="note-toggle"><span class="num">3</span>t=0 근처에서 h가 뛴다 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>수평선 \(y=t\)를 아래에서 위로 움직이며 \(g\)의 그래프와 만나는 점의 개수 변화를 관찰하세요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(t=0\) 지점에서 교점 개수가 갑자기 늘어난다는 것은, \(t=0\)이 그래프가 국소적으로 꺾이는(극값이 생기는) 경계값이라는 신호예요. 이로부터 \(t_1=0\)임을 알 수 있어요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n4-4">
+            <button class="note-toggle"><span class="num">4</span>h값들의 합이 6 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>포물선과 직선의 교점 특성상 \(h(t)\)의 값은 1, 2, 3 중 하나만 가능해요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(h(-2)=1\)임을 먼저 확인하면 \(h(1)+h(4)=5\)가 남아요. \(h(1)\ge h(4)\)라는 그래프의 구조를 이용해 \(h(1)=3,\ h(4)=2\)로 확정하고, 여기서 두 번째 꺾이는 지점 \(t_2=4\)를 구할 수 있어요.</span>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 문제 5 ================= -->
+    <section class="problem" id="p5">
+      <div class="paper">
+        <div class="problem-head">
+          <span class="tag lv2">Lv2 · 기본연습</span>
+          <h2>문제 5</h2>
+        </div>
+        <p class="concept-label"><b>핵심 개념</b> — "존재한다"와 "존재하지 않는다"를 <b>반대로</b> 활용하기</p>
+        <div class="statement">
+          <p><span class="term" data-note="n5-1"><span class="badge">1</span>이차함수 \(f(x)\)</span>에 대하여</p>
+          <p class="eq-block">\(\displaystyle\lim_{x\to1}\frac{f(x)+3}{(x-1)(f(x)+f(k))}\)</p>
+          <p>의 값이 <span class="term" data-note="n5-2"><span class="badge">2</span>존재하지 않도록 하는 실수 \(k\)의 값이 0과 2뿐</span>일 때, \(f(4)\)의 값을 구하시오.</p>
+        </div>
+        <div class="notes">
+          <div class="notes-label">조건별 힌트</div>
+          <div class="note-item" id="n5-1">
+            <button class="note-toggle"><span class="num">1</span>이차함수 f(x), 그리고 x→1 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>\(f(x)=ax^2+bx+c\)로 놓고 \(a,b,c\) 세 미지수를 구하는 게 목표예요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(x\to1\)일 때 분모의 \((x-1)\)이 0이 되므로, 극한이 존재하려면 분자 \(f(x)+3\)도 \(x=1\)에서 0이어야 해요. 즉 \(f(1)=-3\).</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n5-2">
+            <button class="note-toggle"><span class="num">2</span>k=0, 2에서만 존재하지 않는다 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>이 문제의 진짜 함정이 여기 있어요. 이 표현은 <b>두 가지 반대되는 조건</b>을 동시에 말하고 있어요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> ① \(k\ne0,\,2\)인 경우에는 극한이 <b>존재해야</b> 하므로, 분모의 \(f(x)+f(k)\) 부분이 \(x=1\)에서 분자와 약분되는 구조여야 해요. ② 반대로 \(k=0\) 또는 \(k=2\)일 때는 극한이 <b>존재하지 않아야</b> 하므로, 그 지점에서는 약분이 깨지도록 방정식을 세워야 해요. 두 조건을 각각 연립하면 \(f(x)=6x^2-12x+3\)이 나오고 \(f(4)=51\).</span>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 문제 6 ================= -->
+    <section class="problem" id="p6">
+      <div class="paper">
+        <div class="problem-head">
+          <span class="tag lv2">Lv2 · 기본연습</span>
+          <h2>문제 6</h2>
+        </div>
+        <p class="concept-label"><b>핵심 개념</b> — \(x\to\infty\) 극한을 \(t=\dfrac{1}{x}\) 치환으로 바꾸고, <b>경우를 전부</b> 검토하기</p>
+        <div class="statement">
+          <p>다음 조건을 만족시키는 모든 다항함수 \(f(x)\)에 대하여 \(f(-1)\)의 값의 합은?</p>
+          <p class="eq-block">
+            어떤 자연수 \(n\)과 어떤 실수 \(p\ (p\ne0)\)에 대하여<br>
+            <span class="term" data-note="n6-1"><span class="badge">1</span>\(\displaystyle\lim_{x\to\infty}x^nf\!\left(\frac1x\right)=4p\)</span>이고,
+            <span class="term" data-note="n6-2"><span class="badge">2</span>\(\displaystyle\lim_{x\to\infty}\frac{f(x)+2x^2-x}{x^n+x}=p\)</span>이다.
+          </p>
+          <p><span class="term" data-note="n6-3"><span class="badge">3</span>모든 다항함수 f(x)에 대하여</span> 합을 구하는 문제라는 점, <span class="term" data-note="n6-4"><span class="badge">4</span>어떤 자연수 n</span>이라는 표현에 주목하세요.</p>
+        </div>
+        <div class="notes">
+          <div class="notes-label">조건별 힌트</div>
+          <div class="note-item" id="n6-1">
+            <button class="note-toggle"><span class="num">1</span>x^n f(1/x) → 4p <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>\(\dfrac1x=t\)로 치환하면 \(x\to\infty\)일 때 \(t\to0^+\)가 돼요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(\displaystyle\lim_{t\to0^+}\frac{f(t)}{t^n}=4p\)로 바꿔 쓸 수 있어요. 이건 \(f(x)\)가 \(n\)차 이상이고, \(n\)차항의 계수가 정확히 \(4p\)라는 뜻이에요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n6-2">
+            <button class="note-toggle"><span class="num">2</span>분수식의 x→∞ 극한 = p <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>분모의 최고차항은 \(x^n\)이에요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> 이 극한이 0이 아닌 값 \(p\)로 존재하려면, 분자 \(f(x)+2x^2-x\)의 차수도 정확히 \(n\)차여야 해요. 즉 \(f(x)\)의 \(n\)차항 계수와 나머지 항들 사이의 관계식을 얻을 수 있어요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n6-3">
+            <button class="note-toggle"><span class="num">3</span>"모든 다항함수"의 합 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <span class="derive"><b>이끌어낼 것 →</b> 조건을 만족하는 \(f(x)\)가 여러 개 나올 수 있다는 뜻이에요. 각 경우에서 구한 \(f(x)\)들의 \(f(-1)\) 값을 <b>전부 더하는 것</b>이 최종 답입니다. 한 가지 경우만 풀고 끝내지 않도록 주의하세요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n6-4">
+            <button class="note-toggle"><span class="num">4</span>"어떤 자연수 n" <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <span class="derive"><b>이끌어낼 것 →</b> \(n=1\), \(n=2\), \(n\ge3\) 세 경우로 나눠서 각각 조건을 만족하는 \(f(x)\)가 존재하는지 확인해야 해요. \(n=1\)일 때 \(f(-1)=-4\), \(n=2\)일 때 \(f(-1)=-\dfrac13\), \(n\ge3\)일 때는 모순이 생겨 해가 없어요. 따라서 답은 \(-4+\left(-\dfrac13\right)=-\dfrac{13}{3}\).</span>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 문제 7 ================= -->
+    <section class="problem" id="p7">
+      <div class="paper">
+        <div class="problem-head">
+          <span class="tag lv2">Lv2 · 기본연습</span>
+          <h2>문제 7</h2>
+        </div>
+        <p class="concept-label"><b>핵심 개념</b> — 좌표를 문자 \(t\)로 세우고 <b>도형 → 극한 계산</b>으로 이어가기</p>
+        <div class="statement">
+          <p>그림과 같이 1보다 큰 실수 \(t\)에 대하여 곡선 \(y=\sqrt{x}\) 위의 점 \(\mathrm P(t^2,t)\)를 지나고 <span class="term" data-note="n7-1"><span class="badge">1</span>기울기가 \(-1\)인 직선</span>이 \(x\)축과 만나는 점을 \(\mathrm Q\)라 하고, <span class="term" data-note="n7-2"><span class="badge">2</span>점 \(\mathrm Q\)에서 직선 \(\mathrm{OP}\)에 내린 수선의 발을 \(\mathrm H\)</span>라 하자. <span class="term" data-note="n7-3"><span class="badge">3</span>\(\displaystyle\lim_{t\to\infty}(\overline{\mathrm{PH}}-\overline{\mathrm{QH}})\)</span>의 값은? (단, O는 원점이다.)</p>
+        </div>
+        <div class="notes">
+          <div class="notes-label">조건별 힌트</div>
+          <div class="note-item" id="n7-1">
+            <button class="note-toggle"><span class="num">1</span>기울기 -1 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <span class="derive"><b>이끌어낼 것 →</b> 기울기 \(-1\)은 \(x\)축과 \(45^\circ\)를 이룬다는 뜻이에요. P에서 x축에 내린 수선의 발을 I라 하면 삼각형 IPQ는 <b>직각이등변삼각형</b>이 돼요. 그래서 \(\overline{\rm IP}=\overline{\rm IQ}=t\), \(\overline{\rm PQ}=\sqrt2\,t\)를 바로 알 수 있어요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n7-2">
+            <button class="note-toggle"><span class="num">2</span>Q에서 직선 OP에 내린 수선 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>QH는 '점과 직선 사이의 거리' 공식을 쓸 자리예요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> 직선 OP의 방정식부터 \(t\)로 나타내보세요: \(y=\dfrac1t x\), 즉 \(x-ty=0\). Q의 좌표 \((t^2+t,\,0)\)을 대입하면 \(\overline{\rm QH}=\dfrac{t^2+t}{\sqrt{1+t^2}}\)를 얻어요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n7-3">
+            <button class="note-toggle"><span class="num">3</span>lim(t→∞)(PH-QH) <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>PH는 직각삼각형 PQH에서 피타고라스 정리로 구해요: \(\overline{\rm PH}=\sqrt{\overline{\rm PQ}^2-\overline{\rm QH}^2}=\dfrac{t^2-t}{\sqrt{1+t^2}}\).</p>
+              <span class="derive"><b>이끌어낼 것 →</b> PH, QH를 각각 구한 뒤 따로따로 극한을 보내면 \(\infty-\infty\) 꼴이 돼서 계산이 안 돼요. 반드시 <b>하나의 분수식으로 통분</b>한 뒤 극한을 계산해야 해요: \(\dfrac{-2t}{\sqrt{1+t^2}}\to -2\).</span>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Lv3 문제 2 ================= -->
+    <section class="problem" id="p8">
+      <div class="paper">
+        <div class="problem-head">
+          <span class="tag lv3">Lv3 · 실력완성</span>
+          <h2>문제 2</h2>
+        </div>
+        <p class="concept-label"><b>핵심 개념</b> — 극한이 존재한다는 조건에서 <b>인수 \((x+1)\)을 강제로 뽑아내기</b></p>
+        <div class="statement">
+          <p><span class="term" data-note="n8-1"><span class="badge">1</span>최고차항의 계수가 1인 삼차함수 \(f(x)\)</span>에 대하여</p>
+          <p class="eq-block">
+            \(\left\{a \,\middle|\, \displaystyle\lim_{x\to a}\frac{f(x)+2x+1}{f(x)+x}=\frac32,\ a\text{는 실수}\right\}\)
+            <span class="term" data-note="n8-2"><span class="badge">2</span>\(=\{-1,\,0\}\)</span>
+          </p>
+          <p>일 때, \(f(1)\)의 값을 구하시오.</p>
+        </div>
+        <div class="notes">
+          <div class="notes-label">조건별 힌트</div>
+          <div class="note-item" id="n8-1">
+            <button class="note-toggle"><span class="num">1</span>최고차항 계수 1인 삼차함수 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <span class="derive"><b>이끌어낼 것 →</b> \(f(x)+x\)도 최고차항 계수가 1인 삼차함수예요. 만약 \(\displaystyle\lim_{x\to a}(f(x)+x)\ne0\)이면 분자, 분모가 각각 유한값으로 수렴해서 전체 극한이 \(\dfrac{\lim(f(x)+2x+1)}{\lim(f(x)+x)}=1\)이 되어 조건의 값 \(\dfrac32\)와 어긋나요. 그러므로 \(a=-1\)과 \(a=0\)에서는 <b>분모 \(f(x)+x\)가 반드시 0으로 수렴</b>해야 해요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n8-2">
+            <button class="note-toggle"><span class="num">2</span>a=-1, 0 두 점에서만 성립 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>\(x=-1\)에서 \(f(x)+x=0\)이 되므로, \(f(x)+x=(x+1)g(x)\)인 <b>이차함수 \(g(x)\)</b>로 놓을 수 있어요 (최고차항 계수 1).</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(f(x)+2x+1=(f(x)+x)+(x+1)=(x+1)(g(x)+1)\)이므로 극한식은 \(\dfrac{g(x)+1}{g(x)}\)로 정리돼요. \(x\to-1\)일 때 이 값이 \(\dfrac32\)이려면 \(\displaystyle\lim_{x\to-1}g(x)=2\). 같은 논법을 \(x\to0\)에도 적용하면 \(g(0)=2\)를 얻어요. 이 두 조건으로 \(g(x)=x^2+x+2\)가 결정되고, \(f(x)+x=(x+1)(x^2+x+2)\)에서 \(f(1)=2\times4-1=7\).</span>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Lv3 문제 3 ================= -->
+    <section class="problem" id="p9">
+      <div class="paper">
+        <div class="problem-head">
+          <span class="tag lv3">Lv3 · 실력완성</span>
+          <h2>문제 3</h2>
+        </div>
+        <p class="concept-label"><b>핵심 개념</b> — 극한으로 새로 정의된 함수의 <b>구간별 증가성</b> 분석하기, 그리고 <b>보기의 함정</b> 알아채기</p>
+        <div class="statement">
+          <p>실수 \(p\)에 대하여 함수 \(f(x)\)를</p>
+          <p class="eq-block">\(f(x)=\begin{cases}x & (x\le 1)\\x+p&(x>1)\end{cases}\)</p>
+          <p>이라 하고, 실수 \(t\)에 대하여 함수 \(g(t)\)를 <span class="term" data-note="n9-1"><span class="badge">1</span>\(g(t)=\displaystyle\lim_{x\to t^+}f(x)+\lim_{x\to t^-}f(x+2)\)</span>라 하자. 함수 \(g(t)\)에 대하여 보기에서 옳은 것만을 있는 대로 고른 것은?</p>
+          <p class="eq-block">
+            ㄱ. \(g(-1)=0\)&nbsp; &nbsp;
+            ㄴ. <span class="term" data-note="n9-2"><span class="badge">2</span>\(p>0\)일 때 \(t\)의 값이 증가하면 \(g(t)\)의 값도 증가한다</span>&nbsp; &nbsp;
+            ㄷ. <span class="term" data-note="n9-3"><span class="badge">3</span>\(g(m)>g(m+1)>g(m+2)\)인 정수 \(m\)이 존재하도록 하는 정수 \(p\)의 최댓값은 \(-4\)이다</span>
+          </p>
+        </div>
+        <div class="notes">
+          <div class="notes-label">조건별 힌트</div>
+          <div class="note-item" id="n9-1">
+            <button class="note-toggle"><span class="num">1</span>g(t)의 정의 (우극한 + 좌극한) <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>\(\displaystyle\lim_{x\to t^-}f(x+2)\)에서 \(x+2=y\)로 치환하면 \(x\to t^-\)일 때 \(y\to(t+2)^-\)가 돼요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(f\)의 경계는 \(x=1\) 하나뿐이에요. \(t<1\)이면 \(\displaystyle\lim_{x\to t^+}f(x)=t\), \(t\ge1\)이면 \(t+p\). 마찬가지로 \(t+2\le1\)(즉 \(t\le-1\))이면 \(\displaystyle\lim_{y\to(t+2)^-}f(y)=t+2\), \(t>-1\)이면 \(t+2+p\). 이 두 조각을 합치면 \(g(t)\)를 <b>\(t\le-1\), \(-1<t<1\), \(t\ge1\) 세 구간</b>의 식으로 표를 만들어 정리할 수 있어요: \(2t+2\), \(2t+p+2\), \(2t+2p+2\).</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n9-2">
+            <button class="note-toggle"><span class="num">2</span>p>0일 때 g가 증가하는가 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <span class="derive"><b>이끌어낼 것 →</b> 세 구간 모두 기울기 2로 증가하는 건 쉽게 보여요. 진짜 확인할 곳은 <b>경계에서 값이 튀지 않고 이어지며 증가하는지</b>예요. \(t=-1\)에서: 왼쪽 값 \(g(-1)=0\), 오른쪽으로 넘어가면 값이 \(p\)로 뛰는데 \(p>0\)이므로 여전히 증가. \(t=1\)에서도 마찬가지로 \(p+4 \to 2p+4\)로 뛰는데 \(p>0\)이면 \(2p+4>p+4\)라 증가가 유지돼요. 그래서 전 구간에서 증가함이 확인돼요.</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n9-3">
+            <button class="note-toggle"><span class="num">3</span>"최댓값은 -4이다" — 진짜일까? <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>ㄴ에서 만든 표를 그대로 활용하세요. \(p\le0\)이면 경계(특히 \(t=-1\))에서 값이 오히려 <b>떨어지는</b> 구간이 생길 수 있어요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(g(m)>g(m+1)>g(m+2)\)가 가능하려면 \(m,m+1,m+2\)가 서로 다른 구간에 걸쳐 있어야 하고, 정수 조건상 이런 경우는 \(m=-1\)뿐이에요. 즉 \(g(-1)>g(0)>g(1)\)이 필요합니다. 표의 식을 대입하면 \(0>p+2>p+4\)가 아니라 \(0>2+p>4+2p\), 즉 \(p<-2\)를 얻어요. 이걸 만족하는 <b>정수 \(p\)의 최댓값은 \(-3\)</b>이에요 — 보기에서 주장하는 \(-4\)보다 크죠. 그러므로 이 보기는 <b>거짓</b>이에요. "최댓값"이라는 단어가 나오면 직접 부등식을 끝까지 풀어 확인하는 습관을 들이세요.</span>
+            </div></div>
+          </div>
+        </div>
+        <div class="lv3-note">
+          ※ 정답은 <b>ㄱ, ㄴ</b>입니다. ㄷ은 논리 구조(구간이 바뀌는 경계에서 값이 뛴다)는 맞지만, 계산해보면 최댓값이 \(-3\)이라서 보기의 수치(\(-4\))가 틀렸어요. "그럴듯해 보이는 결론도 끝까지 계산해서 확인"하는 습관이 이 문제의 진짜 교훈입니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Lv3 문제 1 ================= -->
+    <section class="problem" id="p10">
+      <div class="paper">
+        <div class="problem-head">
+          <span class="tag lv3">Lv3 · 실력완성</span>
+          <h2>문제 1</h2>
+        </div>
+        <p class="concept-label"><b>핵심 개념</b> — 절댓값 식의 부호 분석으로 <b>이차함수의 모양을 통째로 확정</b>하기</p>
+        <div class="statement">
+          <p>이차함수 \(f(x)\)가 다음 조건을 만족시킬 때, \(f(5)\)의 값은?</p>
+          <p class="eq-block">
+            (가) <span class="term" data-note="n10-1"><span class="badge">1</span>\(\displaystyle\lim_{x\to a}\frac{|f(x)|-f(x)}{x-a}\)의 값이 존재하는 실수 \(a\)는 3뿐이다</span><br>
+            (나) <span class="term" data-note="n10-2"><span class="badge">2</span>모든 실수 \(b\)에 대하여 \(\displaystyle\lim_{x\to b}\frac{f(x-2)f(x+2)}{f(x)+2}\)의 값이 존재한다</span>
+          </p>
+        </div>
+        <div class="notes">
+          <div class="notes-label">조건별 힌트</div>
+          <div class="note-item" id="n10-1">
+            <button class="note-toggle"><span class="num">1</span>|f(x)|-f(x) 의 의미 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>\(|f(x)|-f(x)\)는 \(f(x)\ge0\)이면 \(0\), \(f(x)<0\)이면 \(-2f(x)\)예요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(f(a)>0\)인 점 근처에서는 식이 통째로 \(0\)이 되어 극한이 항상 존재해요. 반대로 \(f(a)<0\)이면 식이 \(\dfrac{-2f(x)}{x-a}\) 꼴이 되는데 분자가 \(0\)으로 가지 않아 발산해요(극한이 존재 X). 그런데 문제는 "극한이 존재하는 \(a\)가 3뿐"이라고 했으니, <b>3을 제외한 모든 실수에서 \(f(a)<0\)이어야</b> 해요. 즉 \(f(x)\le0\)이 모든 \(x\)에서 성립하고 \(x=3\)에서만 \(f(3)=0\). 이차함수이므로 \(f(x)=a(x-3)^2\ (a<0)\)로 확정!</span>
+            </div></div>
+          </div>
+          <div class="note-item" id="n10-2">
+            <button class="note-toggle"><span class="num">2</span>모든 b에서 극한이 존재 <span class="arrow">▶</span></button>
+            <div class="note-body"><div>
+              <p>분모 \(f(x)+2\)는 \(f(x)=-2\)가 되는 두 점(곡선 \(y=f(x)\)와 직선 \(y=-2\)의 교점) \(\alpha<\beta\)에서만 0이 돼요.</p>
+              <span class="derive"><b>이끌어낼 것 →</b> \(b=\alpha\) 또는 \(b=\beta\)에서 극한이 존재하려면, 분모가 0이 되는 순간 분자 \(f(x-2)f(x+2)\)도 함께 0이 되어야 해요. \(f\)는 오직 \(x=3\)에서만 0이므로 \(f(\alpha-2)=0\) 또는 \(f(\alpha+2)=0\) → \(\alpha=5\) 또는 \(\alpha=1\). \(\alpha<3\)이므로 \(\alpha=1\). 같은 논리로 \(\beta=5\). 즉 \(f(1)=f(5)=-2\)가 되도록 \(a(x-3)^2\)의 \(a\)값을 역산하면 \(a=-\dfrac12\), 따라서 \(f(x)=-\dfrac12(x-3)^2\)이고 \(f(5)=-2\).</span>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="hint">밑줄(형광펜 표시)이 있는 부분을 클릭하면 아래 힌트가 펼쳐져요 · 다시 클릭하면 접혀요</footer>
+
+<script>
+  // ---------- nav switching ----------
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const problems = document.querySelectorAll('.problem');
+  navBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      navBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.target;
+      problems.forEach(p=>p.classList.toggle('active', p.id===target));
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+  navBtns[0].classList.add('active');
+
+  // ---------- term <-> note toggle ----------
+  const allNoteItems = document.querySelectorAll('.note-item');
+  const allTerms = document.querySelectorAll('.term');
+  const totalCount = allTerms.length;
+  const opened = new Set();
+
+  function updateProgress(){
+    document.getElementById('progress-text').textContent = `확인한 조건 ${opened.size} / ${totalCount}`;
+    document.getElementById('progress-fill').style.width = (opened.size/totalCount*100)+'%';
+    // mark nav dots done if all terms in that problem are opened
+    problems.forEach(p=>{
+      const terms = p.querySelectorAll('.term');
+      const allDone = [...terms].every(t=>opened.has(t.dataset.note));
+      const btn = document.querySelector(`.nav-btn[data-target="${p.id}"]`);
+      if(btn) btn.classList.toggle('done', allDone && terms.length>0);
+    });
+  }
+
+  function openNote(id){
+    const note = document.getElementById(id);
+    if(!note) return;
+    document.querySelectorAll(`.term[data-note="${id}"]`).forEach(t=>t.classList.add('open','done'));
+    note.classList.add('open');
+    opened.add(id);
+    note.classList.remove('flash');
+    void note.offsetWidth;
+    note.classList.add('flash');
+    note.scrollIntoView({behavior:'smooth', block:'center'});
+    updateProgress();
+  }
+  function toggleNote(id){
+    const note = document.getElementById(id);
+    if(!note) return;
+    if(note.classList.contains('open')){
+      note.classList.remove('open');
+      document.querySelectorAll(`.term[data-note="${id}"]`).forEach(t=>t.classList.remove('open'));
+    } else {
+      openNote(id);
+    }
+  }
+
+  allTerms.forEach(term=>{
+    term.addEventListener('click', ()=>{
+      const id = term.dataset.note;
+      const note = document.getElementById(id);
+      if(note && note.classList.contains('open')){
+        toggleNote(id);
+      } else {
+        openNote(id);
+      }
+    });
+  });
+  allNoteItems.forEach(item=>{
+    item.querySelector('.note-toggle').addEventListener('click', ()=>{
+      toggleNote(item.id);
+    });
+  });
+
+  updateProgress();
+
+  // ---------- KaTeX render ----------
+  document.addEventListener('DOMContentLoaded', function(){
+    renderMathInElement(document.body, {
+      delimiters:[
+        {left:'\\[', right:'\\]', display:true},
+        {left:'\\(', right:'\\)', display:false}
+      ],
+      throwOnError:false
+    });
+  });
+  if(document.readyState!=='loading'){
+    renderMathInElement(document.body, {
+      delimiters:[
+        {left:'\\[', right:'\\]', display:true},
+        {left:'\\(', right:'\\)', display:false}
+      ],
+      throwOnError:false
+    });
+  }
+</script>
+
+</body>
+</html>
